@@ -265,14 +265,14 @@ copySnippet: >-
   // prisma/schema.prisma
 
   generator client {
-    provider = "prisma-client-js"
-    previewFeatures = ["fullTextSearch", "postgresqlExtensions"]
+    provider = "prisma-client"
+    output   = "../generated/prisma"
+    previewFeatures = ["fullTextSearchPostgres", "postgresqlExtensions"]
   }
 
 
   datasource db {
     provider = "postgresql"
-    url      = env("DATABASE_URL")
     extensions = [pg_trgm]
   }
 
@@ -294,7 +294,7 @@ copySnippet: >-
 
     // AI-suggested indexes for common queries
     @@index([email])
-    @@index([name(ops: GinTrgmOps)]) // Fuzzy search
+    @@index([name(ops: raw("gin_trgm_ops"))], type: Gin) // Fuzzy search
     @@map("users")
   }
 
@@ -317,7 +317,7 @@ copySnippet: >-
     // AI-optimized composite indexes
     @@index([authorId, published, createdAt(sort: Desc)])
     @@index([published, views(sort: Desc)])
-    @@index([title(ops: GinTrgmOps), content(ops: GinTrgmOps)])
+    @@index([title(ops: raw("gin_trgm_ops")), content(ops: raw("gin_trgm_ops"))], type: Gin)
     @@map("posts")
   }
 
@@ -385,6 +385,45 @@ copySnippet: >-
     @@index([expiresAt])
     @@map("sessions")
   }
+
+  ```
+
+
+  Prisma ORM 7 reads the connection URL from `prisma.config.ts` and connects through a driver adapter, so the `db` client used in the other sections is created like this:
+
+
+  ```typescript
+
+  // prisma.config.ts
+
+  import 'dotenv/config'
+
+  import { defineConfig, env } from 'prisma/config'
+
+
+  export default defineConfig({
+    schema: 'prisma/schema.prisma',
+    datasource: {
+      url: env('DATABASE_URL')
+    }
+  })
+
+  ```
+
+
+  ```typescript
+
+  // lib/db.ts
+
+  import { PrismaPg } from '@prisma/adapter-pg'
+
+  import { PrismaClient } from '../generated/prisma/client'
+
+
+  const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
+
+
+  export const db = new PrismaClient({ adapter })
 
   ```
 
@@ -1151,14 +1190,14 @@ scriptBody: >-
   // prisma/schema.prisma
 
   generator client {
-    provider = "prisma-client-js"
-    previewFeatures = ["fullTextSearch", "postgresqlExtensions"]
+    provider = "prisma-client"
+    output   = "../generated/prisma"
+    previewFeatures = ["fullTextSearchPostgres", "postgresqlExtensions"]
   }
 
 
   datasource db {
     provider = "postgresql"
-    url      = env("DATABASE_URL")
     extensions = [pg_trgm]
   }
 
@@ -1180,7 +1219,7 @@ scriptBody: >-
 
     // AI-suggested indexes for common queries
     @@index([email])
-    @@index([name(ops: GinTrgmOps)]) // Fuzzy search
+    @@index([name(ops: raw("gin_trgm_ops"))], type: Gin) // Fuzzy search
     @@map("users")
   }
 
@@ -1203,7 +1242,7 @@ scriptBody: >-
     // AI-optimized composite indexes
     @@index([authorId, published, createdAt(sort: Desc)])
     @@index([published, views(sort: Desc)])
-    @@index([title(ops: GinTrgmOps), content(ops: GinTrgmOps)])
+    @@index([title(ops: raw("gin_trgm_ops")), content(ops: raw("gin_trgm_ops"))], type: Gin)
     @@map("posts")
   }
 
@@ -1271,6 +1310,45 @@ scriptBody: >-
     @@index([expiresAt])
     @@map("sessions")
   }
+
+  ```
+
+
+  Prisma ORM 7 reads the connection URL from `prisma.config.ts` and connects through a driver adapter, so the `db` client used in the other sections is created like this:
+
+
+  ```typescript
+
+  // prisma.config.ts
+
+  import 'dotenv/config'
+
+  import { defineConfig, env } from 'prisma/config'
+
+
+  export default defineConfig({
+    schema: 'prisma/schema.prisma',
+    datasource: {
+      url: env('DATABASE_URL')
+    }
+  })
+
+  ```
+
+
+  ```typescript
+
+  // lib/db.ts
+
+  import { PrismaPg } from '@prisma/adapter-pg'
+
+  import { PrismaClient } from '../generated/prisma/client'
+
+
+  const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
+
+
+  export const db = new PrismaClient({ adapter })
 
   ```
 
@@ -2027,13 +2105,13 @@ Prisma schema with AI-suggested indexes and relations:
 ```prisma
 // prisma/schema.prisma
 generator client {
-  provider = "prisma-client-js"
-  previewFeatures = ["fullTextSearch", "postgresqlExtensions"]
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+  previewFeatures = ["fullTextSearchPostgres", "postgresqlExtensions"]
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
   extensions = [pg_trgm]
 }
 
@@ -2054,7 +2132,7 @@ model User {
 
   // AI-suggested indexes for common queries
   @@index([email])
-  @@index([name(ops: GinTrgmOps)]) // Fuzzy search
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin) // Fuzzy search
   @@map("users")
 }
 
@@ -2076,7 +2154,7 @@ model Post {
   // AI-optimized composite indexes
   @@index([authorId, published, createdAt(sort: Desc)])
   @@index([published, views(sort: Desc)])
-  @@index([title(ops: GinTrgmOps), content(ops: GinTrgmOps)])
+  @@index([title(ops: raw("gin_trgm_ops")), content(ops: raw("gin_trgm_ops"))], type: Gin)
   @@map("posts")
 }
 
@@ -2139,6 +2217,31 @@ model Session {
   @@index([expiresAt])
   @@map("sessions")
 }
+```
+
+Prisma ORM 7 reads the connection URL from `prisma.config.ts` and connects through a driver adapter, so the `db` client used in the other sections is created like this:
+
+```typescript
+// prisma.config.ts
+import "dotenv/config";
+import { defineConfig, env } from "prisma/config";
+
+export default defineConfig({
+  schema: "prisma/schema.prisma",
+  datasource: {
+    url: env("DATABASE_URL"),
+  },
+});
+```
+
+```typescript
+// lib/db.ts
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../generated/prisma/client";
+
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+
+export const db = new PrismaClient({ adapter });
 ```
 
 ## AI-Powered Server Actions
